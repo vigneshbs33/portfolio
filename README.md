@@ -24,10 +24,10 @@ npm run start
 2. In `src/app/site-config.js`, change `INDEX_SITE = false` to `INDEX_SITE = true`.
 3. Push this project to your own GitHub repository.
 4. Import that repository in Vercel. Use the Next.js preset; no environment variables are needed.
-5. Add `vigneshbs.xyz` in Vercel's domain settings and follow the DNS records Vercel gives you.
+5. Add `www.vigneshbs.com` in Vercel's domain settings and follow the DNS records Vercel gives you. Set it as the primary domain.
 6. After deployment, check `/`, `/resume`, `/contact`, `/robots.txt` and `/sitemap.xml`, including on a phone.
 
-The single `INDEX_SITE` flag controls metadata, robots.txt and sitemap. While false, all pages are noindex/nofollow, crawlers are disallowed and the sitemap is empty. Noindex is not access control: do not publicly deploy a review you want to keep private. Set the flag true and rebuild only at launch. Canonical URLs and share previews use `https://vigneshbs.xyz`.
+The single `INDEX_SITE` flag controls metadata, robots.txt and sitemap. While false, all pages are noindex/nofollow, crawlers are disallowed and the sitemap is empty. Noindex is not access control: do not publicly deploy a review you want to keep private. Set the flag true and rebuild only at launch. Canonical URLs and share previews use `https://www.vigneshbs.com`.
 
 ## Content and assets
 
@@ -151,3 +151,11 @@ The resting21nodes now live inside the hero section itself, in a quiet narrow no
 
 ## v5.11
 Resting nodes are scattered over the hero instead of a zigzag strip. Positions use random samples generated once per mount, with rejection of text/controls/portrait/sticker bounds plus10px clearance and24px inter-node distance. Responsive resize reuses the same samples, recalculating valid homes. Nodes stay at those homes until tracking; home bounds still re-measured for return after scroll. Nothing is viewport-fixed while resting.
+
+## Domain and SEO
+
+- The one canonical address is `SITE_URL` in `src/app/site-config.js` (`https://www.vigneshbs.com`). Canonical tags, share cards, `sitemap.xml`, `robots.txt` and the Person JSON-LD all use it.
+- `vigneshbs.xyz` and `www.vigneshbs.xyz` permanently redirect to the same path on the `.com` (set in Vercel domain settings, with a safety net in `next.config.js`). Keep the `.xyz` renewed for at least a year so old links keep working.
+- Search Console: verify the `.com` as a Domain property, submit `sitemap.xml`, request indexing for the four pages, and use Change of address on the old `.xyz` property.
+- `sitemap.xml` is generated from `src/app/sitemap.js`. Bump `LAST_UPDATED` in `site-config.js` when content changes.
+- The hand loader and the agent crew's page build are skipped for crawlers, link previews and speed tests (`src/components/is-bot.js`), and the crew build plays once per visit session.

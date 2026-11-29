@@ -18,12 +18,12 @@ DEPLOY WHEN YOU CHOOSE
 Import your own repository into Vercel using the Next.js preset.
 No database, secrets or environment variables are required.
 Add your domain in Vercel and follow its current DNS instructions.
-The canonical domain in src/app/site-config.js is https://vigneshbs.xyz.
+The canonical domain in src/app/site-config.js is https://www.vigneshbs.com.
 Change it before deployment if you choose a different domain.
 
-Search indexing is intentionally OFF. Change INDEX_SITE to true in
-src/app/site-config.js only when ready for public launch, then rebuild.
-Noindex is not privacy or password protection.
+Search indexing is ON (INDEX_SITE true in src/app/site-config.js). Set it to
+false and rebuild to hide the site from search. Noindex is not privacy or
+password protection.
 
 Before launching, review the resume, external links and achievement claims,
 and check the home, achievements, resume and contact pages on your phone.

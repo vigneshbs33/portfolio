@@ -2,6 +2,7 @@
 // The crew console: five named agents build the page from white, then stay on as real tools.
 import {useEffect,useRef,useState} from 'react';
 import {AGENTS,GLYPHS,createCrew} from './crew-engine';
+import {isBot} from './is-bot';
 
 const Glyph=({id,size=16})=><svg viewBox="0 0 24 24" width={size} height={size} fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={GLYPHS[id]}/></svg>;
 
@@ -39,7 +40,9 @@ export default function AgentCrew({paused=false}){
   let closed=false;try{closed=sessionStorage.getItem('crew-closed')==='1'}catch{}
   const root=document.querySelector('.portfolio');
   if(!root||!layer.current){document.documentElement.classList.remove('crew-boot');return}
-  const build=!reduced&&!closed;
+  // The build plays once per visit session, and never for crawlers or speed tests.
+  let seen=false;try{seen=sessionStorage.getItem('crew-built')==='1'}catch{}
+  const build=!reduced&&!closed&&!seen&&!isBot();
   const small=innerWidth<720;
   let e,started=false,t1,t2,iv;
   const boot=()=>{
@@ -50,7 +53,7 @@ export default function AgentCrew({paused=false}){
     onBuilt:(id,n)=>{const c=document.querySelector(`[data-crew-count="${id}"]`);if(c)c.textContent=n},
     onComplete:()=>{setComplete(true);setPhase(ph=>ph==='closed'?ph:'ready');setLog('')}});
    engine.current=e;setComplete(!build);setPhase(build?'building':(closed?'closed':'ready'));
-   const go=()=>{if(started)return;started=true;e.start()};
+   const go=()=>{if(started)return;started=true;if(build){try{sessionStorage.setItem('crew-built','1')}catch{}}e.start()};
    // start once the hand loader has gone; it reports through this event
    addEventListener('portfolio-hand-seed',go,{once:true});
    t1=setTimeout(go,15000);

@@ -1,4 +1,4 @@
 import {INDEX_SITE} from '../site-config';
 import Portfolio from '../../components/Portfolio';
-export const metadata={title:'Achievements',alternates:{canonical:'/achievements'},robots:{index:INDEX_SITE,follow:INDEX_SITE}};
+export const metadata={title:'Achievements',description:'Hackathon wins and learning record of Vignesh B S, including the Fidelity Investments India Hackathon 2026, Hack-Aventus 3.0 and the Infinity Code Hackathon.',alternates:{canonical:'/achievements'},robots:{index:INDEX_SITE,follow:INDEX_SITE},openGraph:{title:'Achievements | Vignesh B S',description:'Hackathon wins and learning record of Vignesh B S, including the Fidelity Investments India Hackathon 2026, Hack-Aventus 3.0 and the Infinity Code Hackathon.',url:'/achievements',images:[{url:'/assets/vignesh-b-s-og.jpg',width:1200,height:630,alt:'Vignesh B S, AI, machine learning and automation developer, Bengaluru'}]}};
 export default function Page(){return <Portfolio view="achievements" portrait="/assets/portrait.jpg" resume="/assets/resume-public.pdf"/>}
