@@ -8,11 +8,15 @@ const Glyph=({id,size=16})=><svg viewBox="0 0 24 24" width={size} height={size} 
 
 // What the Personal Agent knows: only what this site and the resume say.
 const KB=[
+ {k:['who','about','intro','introduce','yourself','vignesh','summary','person'],a:'Vignesh B S is an Information Science undergraduate in Bengaluru who builds ML and automation systems and takes them all the way to production. He works hands-on with LLMs, agent workflows and computer vision, and is most interested in automating work that people should not be doing by hand. 15+ national and international hackathon wins.',to:'#intro'},
+ {k:['ml','machine','learning','model','models','neural','pytorch','tensorflow','xgboost','scikit','vision','computer','deep'],a:'Machine learning is core to his work: an XGBoost risk classifier with SHAP explanations (85% F1) in Outsurance, YOLOv12s fine-tuned on RDD2022 in GARUDA, and ML pipelines and model serving at LessonPlan. Tools: PyTorch, TensorFlow, scikit-learn, XGBoost, YOLO, OpenCV and OCR.',to:'#selected-work'},
+ {k:['strength','strengths','good','best','speciality','specialty','expert','expertise','focus'],a:'Core strengths: automation, machine learning, LLMs and prompt engineering, agentic and RAG systems, computer vision, Python, Java and SQL.',to:'#crew'},
+ {k:['certification','certifications','certificate','certificates','course','courses','workshop','ibm','google','icp','iiit','blockchain'],a:'Certifications and training: ICP HUB India and IIIT Bengaluru Web3 and Blockchain Developer Workshop (Oct 2024), IBM SkillsBuild on project lifecycle and AI agents, and Google Cloud Skill Build AI and ML labs.',to:null,href:'/resume'},
  {k:['outsurance','insurance','xgboost','gemma','health'],a:'Outsurance reads unstructured medical history with a local LLM (Gemma 3), feeds the severity score into an XGBoost risk classifier (4 tiers, 85% F1, SHAP explanations), then ranks the top 5 plans with Cosine-KNN.',to:'#selected-work'},
  {k:['garuda','road','yolo','cctv','dashcam','pothole'],a:'GARUDA fine-tunes YOLOv12s on RDD2022 to score road damage and forecast when a road will fail. It runs on the edge over existing CCTV and dashcam feeds and sends about 2 KB of JSON instead of video.',to:'#selected-work'},
  {k:['sparsh','classroom','teacher','tts','mukthi','3d'],a:'Sparsh Mukthi is a voice-driven 3D AI classroom where students can interrupt the AI teacher. It routes between Gemini, Claude and GPT-4o and serves Orpheus-TTS voices through FastAPI.',to:'#selected-work'},
- {k:['project','projects','built','build','made','work','portfolio'],a:'Three main projects: Outsurance, an AI health-insurance advisor; GARUDA, edge computer vision for road safety; and Sparsh Mukthi, a voice-driven 3D AI classroom. More are on GitHub.',to:'#selected-work'},
- {k:['experience','job','jobs','intern','internship','lessonplan','gyanedge','openintervue','fidelity','company','role'],a:'AI Systems Developer at LessonPlan (Nov 2025 to present), Lead Developer at GyanEdge (part-time, Mar 2025 to present), QA Engineer intern at OpenIntervue (May to Jul 2025), and an upcoming internship at Fidelity Investments.',to:'#experience'},
+ {k:['project','projects','built','build','made','portfolio'],a:'Three main projects: Outsurance, an AI health-insurance advisor; GARUDA, edge computer vision for road safety; and Sparsh Mukthi, a voice-driven 3D AI classroom. More are on GitHub.',to:'#selected-work'},
+ {k:['experience','job','jobs','intern','internship','lessonplan','gyanedge','openintervue','fidelity','company','role','work','works','working'],a:'AI Systems Developer at LessonPlan (Nov 2025 to present), Lead Developer at GyanEdge (part-time, Mar 2025 to present), QA Engineer intern at OpenIntervue (May to Jul 2025), and an upcoming internship at Fidelity Investments.',to:'#experience'},
  {k:['award','awards','hackathon','hackathons','win','won','wins','achievement','achievements','prize'],a:'Hackathon results include the Fidelity Investments India Hackathon 2026, Hack-Aventus 3.0 and the Infinity Code Hackathon (winner at each), and Community Favourite at the Google Maps Platform Awards.',to:'#achievements'},
  {k:['agent','agents','agentic','automation','rag','llm','ai'],a:'Agents and automation are the focus: RAG pipelines and agent workflows at LessonPlan, model routing in Sparsh Mukthi, and the five agents that drew this page.',to:'#crew'},
  {k:['skill','skills','stack','tech','tools','languages','know','python','react'],a:'PyTorch, TensorFlow, XGBoost, YOLO and OpenCV for models; RAG, LLM integration and agentic tool use for automation; Next.js, React, TypeScript, FastAPI and Node.js for products; Docker, CI/CD and PostgreSQL in production.',to:'#crew'},
@@ -24,9 +28,9 @@ const KB=[
 function answer(q){
  const words=q.toLowerCase().match(/[a-z0-9]+/g)||[];let best=null,score=0;
  for(const e of KB){const s=words.reduce((n,w)=>n+(e.k.includes(w)?2:e.k.some(k=>w.length>3&&k.startsWith(w))?1:0),0);if(s>score){score=s;best=e}}
- return best||{a:"I only know what is on this site. Try projects, experience, hackathons, skills, education or contact.",to:null};
+ return best||{a:"I only know what is on this site and in the resume. Try asking who he is, what he has built, his ML work, experience, hackathons, skills, certifications, education or how to contact him.",to:null};
 }
-const SUGGEST=['What has he built?','Hackathon wins','Where does he work?','How do I reach him?'];
+const SUGGEST=['Who is he?','What has he built?','His ML work','Hackathon wins'];
 
 export default function AgentCrew({paused=false}){
  const layer=useRef(null),engine=useRef(null),bar=useRef(null),pct=useRef(null);
