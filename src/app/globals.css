@@ -308,3 +308,7 @@ body:has(.site-menu-overlay) .hand-control-open,body:has(.site-menu-overlay) .ha
 .work-row.work-lit{border-color:#bcaed6}
 .work-row.work-lit.work-expanded{border-color:#8a7598}
 @media (prefers-reduced-motion:reduce){.work-line-head{display:none}.work-pin{transition:none}}
+
+/* Role line above the name in the hero */
+.hero-role{margin:0 0 14px;font:600 12px/1.4 Arial,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:var(--intro-accent,#e0cef9)}
+@media(max-width:720px){.hero-role{font-size:11px;letter-spacing:.1em;margin-bottom:10px}}
