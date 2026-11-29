@@ -1,6 +1,7 @@
 'use client';
 // The crew console: five named agents build the page from white, then stay on as real tools.
 import {useEffect,useRef,useState} from 'react';
+import {createPortal} from 'react-dom';
 import {AGENTS,GLYPHS,createCrew} from './crew-engine';
 import {isBot} from './is-bot';
 
@@ -44,11 +45,10 @@ export default function AgentCrew({paused=false}){
   let closed=false;try{closed=sessionStorage.getItem('crew-closed')==='1'}catch{}
   const root=document.querySelector('.portfolio');
   if(!root||!layer.current){document.documentElement.classList.remove('crew-boot');return}
-  // The build plays once per visit session, and never for crawlers or speed tests.
-  let seen=false;try{seen=sessionStorage.getItem('crew-built')==='1'}catch{}
-  const build=!reduced&&!closed&&!seen&&!isBot();
+  // The build plays every time the home page loads (unless Skip was pressed this session), and never for crawlers or speed tests.
+  const build=!reduced&&!closed&&!isBot();
   const small=innerWidth<720;
-  let e,started=false,t1,t2,iv;
+  let e,started=false,t1,t2,t3,iv;
   const boot=()=>{
    e=createCrew({root,layer:layer.current,small,reduced,build,
     onProgress:(d,t)=>{const p=d/t;if(bar.current)bar.current.style.transform=`scaleX(${p})`;if(pct.current)pct.current.textContent=Math.round(p*100)+'%';
@@ -57,17 +57,19 @@ export default function AgentCrew({paused=false}){
     onBuilt:(id,n)=>{const c=document.querySelector(`[data-crew-count="${id}"]`);if(c)c.textContent=n},
     onComplete:()=>{setComplete(true);setPhase(ph=>ph==='closed'?ph:'ready');setLog('')}});
    engine.current=e;setComplete(!build);setPhase(build?'building':(closed?'closed':'ready'));
-   const go=()=>{if(started)return;started=true;if(build){try{sessionStorage.setItem('crew-built','1')}catch{}}e.start()};
+   const go=()=>{if(started)return;started=true;e.start()};
    // start once the hand loader has gone; it reports through this event
    addEventListener('portfolio-hand-seed',go,{once:true});
    t1=setTimeout(go,15000);
    iv=setInterval(()=>{if(!document.querySelector('.hl')&&performance.now()>2200){go();clearInterval(iv)}},250);
   };
   // wait a moment so layout has settled before the page is measured
-  t2=setTimeout(()=>requestAnimationFrame(boot),60);
+  // A plain timer backs up the frame callback, which never fires on a page that is not being painted.
+  let booted=false;const run=()=>{if(booted)return;booted=true;boot()};
+  t2=setTimeout(()=>{requestAnimationFrame(run);t3=setTimeout(run,250)},60);
   const openFromPage=ev=>{setOpen(ev.detail);setPhase(ph=>{if(ph==='closed'||ph==='building'){engine.current?.skip();setComplete(true);return 'ready'}return ph})};
   addEventListener('crew-open',openFromPage);
-  return()=>{clearTimeout(t1);clearTimeout(t2);clearInterval(iv);removeEventListener('crew-open',openFromPage);engine.current?.destroy();engine.current=null};
+  return()=>{clearTimeout(t1);clearTimeout(t2);clearTimeout(t3);clearInterval(iv);removeEventListener('crew-open',openFromPage);engine.current?.destroy();engine.current=null};
  },[]);
 
  useEffect(()=>{engine.current?.setPaused(!run||paused)},[run,paused]);
@@ -114,13 +116,24 @@ function CrewPanel({id,engine,reduced,onClose}){
 }
 
 function AskTool({engine}){
- const [q,setQ]=useState(''),[res,setRes]=useState(null);const input=useRef(null);
+ const [q,setQ]=useState(''),[res,setRes]=useState(null),[about,setAbout]=useState(false);const input=useRef(null);
  useEffect(()=>{input.current?.focus({preventScroll:true})},[]);
+ useEffect(()=>{if(!about)return;const k=e=>{if(e.key==='Escape'){e.stopPropagation();setAbout(false)}};addEventListener('keydown',k,true);return()=>removeEventListener('keydown',k,true)},[about]);
  const ask=text=>{const t=(text??q).trim();if(!t)return;const r=answer(t);setRes({q:t,...r});if(r.to)engine.current?.ask(r.to,'here it is')};
  return <div className="crew-tool">
   <form onSubmit={e=>{e.preventDefault();ask()}} className="crew-input"><input ref={input} value={q} onChange={e=>setQ(e.target.value)} placeholder="Ask about Vignesh" aria-label="Ask the Personal Agent about Vignesh"/><button type="submit" aria-label="Ask"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M5 12h13M13 6.5 18.5 12 13 17.5"/></svg></button></form>
   {!res&&<div className="crew-chips">{SUGGEST.map(s=><button key={s} onClick={()=>{setQ(s);ask(s)}}>{s}</button>)}</div>}
   {res&&<div className="crew-answer" aria-live="polite"><p>{res.a}</p>{res.href&&<a href={res.href}>Open the resume page</a>}<small>Answered from this site. Nothing leaves your browser.</small></div>}
+  <button className="crew-more" onClick={()=>setAbout(true)}>More about Vignesh <span aria-hidden="true">↗</span></button>
+  {about&&createPortal(<div className="crew-ui crew-about-wrap" onClick={e=>{if(e.target===e.currentTarget)setAbout(false)}}><div className="crew-about" role="dialog" aria-modal="true" aria-label="About Vignesh B S">
+   <button className="crew-x crew-about-x" onClick={()=>setAbout(false)} aria-label="Close"><svg viewBox="0 0 12 12" width="10" height="10" aria-hidden="true"><path d="M2 2l8 8M10 2 2 10" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round"/></svg></button>
+   <h3>About Vignesh</h3>
+   <p>Information Science undergraduate who builds ML and automation systems and takes them all the way to production.</p>
+   <p>Hands-on with LLMs, agent workflows and computer vision, and most interested in automating work that people shouldn’t be doing by hand. <strong>15+ national and international hackathon wins.</strong></p>
+   <h4>Core strengths</h4>
+   <ul>{['Automation','Machine Learning','LLMs & Prompt Engineering','Agentic & RAG Systems','Computer Vision','Python','Java','SQL'].map(x=><li key={x}>{x}</li>)}</ul>
+   <div className="crew-about-links"><a href="/resume">Resume</a><a href="/contact">Say hello</a><a href="/achievements">Achievements</a></div>
+  </div></div>,document.body)}
  </div>;
 }
 
