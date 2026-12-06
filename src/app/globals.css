@@ -367,3 +367,14 @@ body:has(.site-menu-overlay) .hand-control-open,body:has(.site-menu-overlay) .ha
 @keyframes hc-rise{from{opacity:0;transform:translateY(46px) scaleX(.25)}to{opacity:1;transform:none}}
 .hc-primary:disabled{cursor:default}
 @media(prefers-reduced-motion:reduce){.hc-panel{animation:none!important}.hc-pix{display:none}.hc-body{animation:none;-webkit-mask-image:none;mask-image:none}.hc-primary,.hc-ghost{animation:none}}
+
+/* 3D ocean wave: loops while the panel is open, gone when it unmounts. Transforms/opacity only. */
+.hc-pix i{position:relative;animation:hc-px .7s steps(4,end) both,hc-cell 4.8s ease-in-out calc(2.4s + var(--w,0ms)) infinite}
+.hc-pix i::after{content:'';position:absolute;inset:0;background:#9a7fe0;opacity:0;pointer-events:none;animation:hc-crest 4.8s ease-in-out calc(2.4s + var(--w,0ms)) infinite}
+@keyframes hc-cell{0%,100%{transform:perspective(420px) translateZ(0) rotateX(0)}25%{transform:perspective(420px) translateZ(14px) rotateX(18deg)}75%{transform:perspective(420px) translateZ(-12px) rotateX(-18deg)}}
+@keyframes hc-crest{0%,100%{opacity:0}25%{opacity:.4}75%{opacity:0}}
+.hc-badge,.hc-body strong,.hc-lead,.hc-see,.hc-gestures li,.hc-chips span,.hc-steps,.hc-actions,.hc-status{animation:hc-ocean 4.8s ease-in-out calc(3.4s + var(--k,0)*.22s) infinite}
+.hc-badge{--k:0;width:max-content}.hc-body strong{--k:1;display:block}.hc-lead{--k:2}.hc-see{--k:3}.hc-gestures li:nth-child(1){--k:4}.hc-gestures li:nth-child(2){--k:5}.hc-gestures li:nth-child(3){--k:6}.hc-chips span{display:inline-block}.hc-chips span:nth-child(1){--k:7}.hc-chips span:nth-child(2){--k:8}.hc-chips span:nth-child(3){--k:9}.hc-steps{--k:9}.hc-actions{--k:10}.hc-status{--k:11}
+@keyframes hc-ocean{0%,100%{transform:perspective(620px) translate3d(0,0,0) rotateX(0) rotateY(0)}25%{transform:perspective(620px) translate3d(0,-3px,12px) rotateX(5deg) rotateY(-3deg)}75%{transform:perspective(620px) translate3d(0,3px,-10px) rotateX(-5deg) rotateY(3deg)}}
+.hc-tab-hidden .hc-pix i,.hc-tab-hidden .hc-pix i::after,.hc-tab-hidden .hc-badge,.hc-tab-hidden .hc-body strong,.hc-tab-hidden .hc-lead,.hc-tab-hidden .hc-see,.hc-tab-hidden .hc-gestures li,.hc-tab-hidden .hc-chips span,.hc-tab-hidden .hc-steps,.hc-tab-hidden .hc-actions,.hc-tab-hidden .hc-status{animation-play-state:paused}
+@media(prefers-reduced-motion:reduce){.hc-pix i{animation:none}.hc-pix i::after{display:none}.hc-badge,.hc-body strong,.hc-lead,.hc-see,.hc-gestures li,.hc-chips span,.hc-steps,.hc-actions,.hc-status{animation:none}}
