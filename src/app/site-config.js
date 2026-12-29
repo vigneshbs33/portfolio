@@ -4,4 +4,4 @@ export const INDEX_SITE = true;
 // vigneshbs.xyz permanently redirects here (see next.config.js).
 export const SITE_URL = 'https://www.vigneshbs.com';
 // Sitemap dates. Bump this when page content changes meaningfully (it is not "now" on every build).
-export const LAST_UPDATED = '2026-11-29';
+export const LAST_UPDATED = '2026-12-29';
